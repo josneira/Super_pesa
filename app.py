@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 import logica_cv as lc  # noqa: E402
 import recomendar_n as rn  # noqa: E402
-from lector_balanza import leer_balanza  # noqa: E402
+from lector_balanza import leer_balanza, leer_planilla  # noqa: E402
 
 st.set_page_config(page_title="Pesaje de pollos", layout="wide")
 st.title("Cuántos pollos pesar")
@@ -39,7 +39,8 @@ with tab_cv:
                                   help="Cuántos pollos tiene cada corral de la unidad.")
 
     modo = col_b.radio("¿Cómo entregas el CV?",
-                       ["Escribo el CV", "Pego los pesos de la primera muestra", "Subo archivos de la balanza"],
+                       ["Escribo el CV", "Pego los pesos de la primera muestra",
+                        "Subo una planilla con pesos anotados a mano", "Subo archivos de la balanza"],
                        help="CV = desviación estándar / promedio. Mide qué tan parejos son los pesos.")
     cv = None
     if modo == "Escribo el CV":
@@ -59,14 +60,20 @@ with tab_cv:
             col_b.info("Faltan pesos (se necesitan al menos 2).")
 
     else:
-        archivos = col_b.file_uploader("Archivos CSV de pesos individuales", type=["csv", "txt"], accept_multiple_files=True,
-                                       help="Los mismos archivos que exporta la balanza. Cada archivo puede traer uno o varios corrales. Los archivos se leen en tu sesión y no se guardan.")
+        a_mano = modo == "Subo una planilla con pesos anotados a mano"
+        if a_mano:
+            archivos = col_b.file_uploader("Planilla CSV con los pesos", type=["csv", "txt"], accept_multiple_files=True,
+                                           help="CSV con dos columnas (corral, peso_kg) o con una columna por corral. Separador coma, punto y coma o tabulación; decimal con punto o coma. Desde Excel: Guardar como CSV. No se guarda nada.")
+            col_b.caption("Formas aceptadas: **a)** columnas `corral` y `peso_kg` (una fila por pollo) · **b)** una columna por corral, con el nombre del corral arriba y los pesos debajo.")
+        else:
+            archivos = col_b.file_uploader("Archivos CSV de pesos individuales", type=["csv", "txt"], accept_multiple_files=True,
+                                           help="Los mismos archivos que exporta la balanza. Cada archivo puede traer uno o varios corrales. Los archivos se leen en tu sesión y no se guardan.")
         corrales = []
         for a in archivos or []:
-            corrales += leer_balanza(a.getvalue())
+            corrales += leer_planilla(a.getvalue()) if a_mano else leer_balanza(a.getvalue())
         filas_c = lc.resumen_corrales(corrales, n_corral, tolerancia, confianza, margen, n_primera)
         if archivos and not filas_c:
-            col_b.warning("No encontré corrales con pesos en esos archivos. Revisa que sean los de la balanza.")
+            col_b.warning("No encontré corrales con pesos en esos archivos. Revisa que tengan el formato indicado.")
         if filas_c:
             st.write("**Corrales leídos** (cada uno tomado como su primera muestra)")
             st.table([{"Corral": f["corral"], "Pollos pesados": f["pollos"], "Promedio (kg)": "%.3f" % f["promedio"],

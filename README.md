@@ -21,11 +21,19 @@ Se abre una página en el navegador. Los archivos que subes se leen en tu sesió
 2. Elige cómo entregas el CV:
    - **Escribo el CV**: lo anotas tú (ej. 10 %).
    - **Pego los pesos**: pegas los pesos (kg) de los primeros ~30 pollos.
+   - **Subo una planilla con pesos anotados a mano**: subes un CSV con los pesos que anotaste (ver "Formato de la planilla a mano"). Se calcula el CV de cada corral.
    - **Subo archivos de la balanza**: subes uno o varios CSV de pesos individuales. Cada corral se toma como su primera muestra y se calcula su CV. Para el lote puedes usar el promedio de los corrales o el corral más variable.
 3. Lee las tarjetas: **n total** a pesar, **cuántos faltan** (los primeros ya cuentan), **% del corral** y cuánto sería **sin el margen**.
 4. Mira la tabla (CV → n) y el gráfico. Puedes descargar la tabla en CSV.
 
 Para probar sin datos propios, sube `ejemplo/ejemplo_balanza.csv` (3 corrales con datos **inventados**).
+
+## Formato de la planilla a mano
+Un CSV (en Excel: *Guardar como → CSV*). Dos formas, con ejemplos en la carpeta `ejemplo/`:
+- **Larga** (`planilla_a_mano_larga.csv`): columnas `corral` y `peso_kg`, una fila por pollo.
+- **Ancha** (`planilla_a_mano_ancha.csv`): una columna por corral, con el nombre arriba y los pesos debajo.
+
+Separador: coma, punto y coma o tabulación. Decimal: punto o coma. Los datos de ejemplo son **inventados**.
 
 ## Formato de los archivos de la balanza
 Texto con tabulaciones (normalmente UTF-16). Cada corral empieza con una línea `Archivo:<TAB>nombre del corral ...`, sigue la fila de títulos y luego una fila por pollo, con el peso en kg en la 4.ª columna. Un archivo puede traer varios corrales.

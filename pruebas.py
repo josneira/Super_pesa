@@ -26,3 +26,17 @@ assert len(res) == 3 and res[0]["cv"] < res[2]["cv"] and res[0]["n_total"] <= re
 print("Todo OK")
 for r in res:
     print(r["corral"], "CV %.1f %%" % (r["cv"] * 100), "-> n", r["n_total"])
+
+# Planillas con pesos anotados a mano (forma larga con ; y coma decimal, y forma ancha)
+import statistics
+orig = lb.leer_balanza(open(os.path.join(AQUI, "ejemplo", "muestra_30_de_425.csv"), "rb").read())
+for nombre in ("planilla_a_mano_larga.csv", "planilla_a_mano_ancha.csv"):
+    with open(os.path.join(AQUI, "ejemplo", nombre), "rb") as f:
+        pl = lb.leer_planilla(f.read())
+    assert [c["corral"] for c in pl] == [c["corral"] for c in orig], nombre
+    assert all(len(c["pesos"]) == 30 and c["filas_raras"] == 0 for c in pl), nombre
+    assert all(abs(a - b) < 1e-9 for c, o in zip(pl, orig) for a, b in zip(c["pesos"], o["pesos"])), nombre
+assert lb.leer_planilla("peso\n2,5\n2.6\nx\n".encode())[0]["pesos"] == [2.5, 2.6]   # un solo corral, con un dato malo
+rs = lc.resumen_corrales(lb.leer_planilla(open(os.path.join(AQUI, "ejemplo", "planilla_a_mano_larga.csv"), "rb").read()), 425, 0.03, 0.95, 0.20, 30)
+assert lc.n_para_cv(statistics.mean(r["cv"] for r in rs), 425, 0.03, 0.95, 0.20, 30) == 55
+print("Planillas a mano OK (n del lote = 55)")

@@ -34,6 +34,52 @@ def _decodificar(crudo):
         return crudo.decode("latin-1")
 
 
+def leer_planilla(crudo):
+    """Lee una planilla simple (CSV) con pesos anotados a mano. Acepta dos formas:
+      - LARGA: una columna con el nombre del corral y otra con el peso (títulos que contengan 'corral' y 'peso' o 'kg').
+      - ANCHA: una columna por corral (el título es el nombre del corral) y debajo sus pesos.
+    Separador: coma, punto y coma o tabulación. Decimal: punto o coma (2.35 o 2,35).
+    Devuelve la misma lista de corrales que leer_balanza."""
+    lineas = [l for l in _decodificar(crudo).splitlines() if l.strip()]
+    if not lineas:
+        return []
+    primera = lineas[0]
+    sep = "\t" if "\t" in primera else (";" if ";" in primera else ("," if "," in primera else None))
+    # sep=None: una sola columna (así la coma decimal de "2,5" no se confunde con un separador)
+    filas = [[c.strip() for c in (l.split(sep) if sep else [l])] for l in lineas]
+    titulos = filas[0]
+    datos = filas[1:]
+    bajo = [t.lower() for t in titulos]
+    col_corral = next((i for i, t in enumerate(bajo) if "corral" in t), None)
+    col_peso = next((i for i, t in enumerate(bajo) if "peso" in t or "kg" in t), None)
+    corrales = {}
+    if col_peso is not None:                                   # forma larga (o un solo corral sin columna de nombre)
+        for f in datos:
+            if col_peso >= len(f):
+                continue
+            nombre = f[col_corral] if col_corral is not None and col_corral < len(f) and f[col_corral] else "Corral 1"
+            c = corrales.setdefault(nombre, {"corral": nombre, "pesos": [], "filas_raras": 0})
+            p = _num(f[col_peso])
+            if p is None:
+                c["filas_raras"] += 1
+            else:
+                c["pesos"].append(p)
+    else:                                                      # forma ancha: una columna por corral
+        for j, nombre in enumerate(titulos):
+            if not nombre:
+                continue
+            c = {"corral": nombre, "pesos": [], "filas_raras": 0}
+            for f in datos:
+                if j < len(f) and f[j]:
+                    p = _num(f[j])
+                    if p is None:
+                        c["filas_raras"] += 1
+                    else:
+                        c["pesos"].append(p)
+            corrales[nombre] = c
+    return list(corrales.values())
+
+
 def leer_balanza(crudo):
     """Recibe los bytes de un archivo de la balanza y devuelve una lista de corrales:
     [{"corral": "P1 C31", "pesos": [2.512, ...], "filas_raras": n}, ...]"""
