@@ -1,0 +1,14 @@
+﻿# No subir nunca datos de ensayos ni archivos de la balanza
+*.csv
+*.xlsx
+*.xls
+*.xlsm
+!ejemplo/ejemplo_balanza.csv
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.streamlit/secrets.toml
