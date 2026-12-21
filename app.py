@@ -28,7 +28,7 @@ button[role="tab"] {font-size: 0.95rem;}
 </style>
 """, unsafe_allow_html=True)
 
-st.title("Cuántos pollos pesar")
+st.title("Super pesa")
 st.caption("Calcula cuántos pollos pesar al azar en un corral para estimar su peso con la precisión que necesitas.")
 
 # ---------------- Ajustes del método (escondidos para no saturar) ----------------
