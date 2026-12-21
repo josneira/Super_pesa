@@ -25,7 +25,7 @@ confianza = st.sidebar.slider("Confianza %", 80, 99, int(rn.CONFIANZA * 100), 1,
                               help="En cuántas veces de cada 100 el promedio debe quedar dentro de la tolerancia.") / 100
 margen = st.sidebar.slider("Margen de seguridad sobre el CV %", 0, 50, int(rn.MARGEN_CV * 100), 5,
                            help="El CV medido con pocos pollos es ruidoso. Se le suma este porcentaje (relativo) como seguro. Ejemplo: CV 10 % con margen 20 % se calcula como 12 %.") / 100
-n_primera = st.sidebar.number_input("Pollos de la primera muestra", 10, 100, rn.N_PRIMERA, 5,
+n_primera = st.sidebar.number_input("Pollos de la primera muestra", 10, 200, rn.N_PRIMERA, 5,
                                     help="Cuántos pollos se pesan primero para medir el CV. Cuentan dentro del total.")
 
 tab_cv, = st.tabs(["n según CV"])
