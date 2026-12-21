@@ -40,3 +40,13 @@ assert lb.leer_planilla("peso\n2,5\n2.6\nx\n".encode())[0]["pesos"] == [2.5, 2.6
 rs = lc.resumen_corrales(lb.leer_planilla(open(os.path.join(AQUI, "ejemplo", "planilla_a_mano_larga.csv"), "rb").read()), 425, 0.03, 0.95, 0.20, 30)
 assert lc.n_para_cv(statistics.mean(r["cv"] for r in rs), 425, 0.03, 0.95, 0.20, 30) == 55
 print("Planillas a mano OK (n del lote = 55)")
+
+# Peso estimado del corral
+assert lc.miles(1234567.8) == "1.234.568" and lc.miles(2.4712, 3) == "2,471"
+t, lo, hi = lc.peso_corral(2.5, 800, 0.03)
+assert t == 2000 and abs(lo - 1940) < 1e-9 and abs(hi - 2060) < 1e-9
+# con n recomendado el error esperado queda cerca de la tolerancia (sin margen); con 30 pollos es mayor
+assert abs(lc.error_relativo(0.10, 36, 425, 0.95) - 0.03) < 0.003
+assert lc.error_relativo(0.10, 30, 425, 0.95) > lc.error_relativo(0.10, 54, 425, 0.95)
+assert lc.error_relativo(0.10, 425, 425, 0.95) == 0.0
+print("Peso del corral OK")

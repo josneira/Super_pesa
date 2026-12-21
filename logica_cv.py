@@ -45,6 +45,28 @@ def tabla_cv(n_corral, tolerancia, confianza, margen, n_primera, cv_desde=0.06, 
     return filas
 
 
+def error_relativo(cv, n_muestra, n_corral, confianza):
+    """Error esperado (en fracción, ±) del promedio con una muestra de n_muestra pollos de un corral de n_corral,
+    con la confianza dada: z · CV · raíz(1/n − 1/N)  (con corrección por corral finito)."""
+    if n_muestra <= 0 or n_muestra >= n_corral:
+        return 0.0
+    z = rn.NormalDist().inv_cdf((1 + confianza) / 2)
+    return z * cv * (1.0 / n_muestra - 1.0 / n_corral) ** 0.5
+
+
+def peso_corral(promedio, n_corral, error):
+    """Peso total estimado del corral (kg) = promedio por pollo × pollos del corral, con su rango ± error (fracción).
+    Devuelve (total, mínimo, máximo)."""
+    total = promedio * n_corral
+    return total, total * (1 - error), total * (1 + error)
+
+
+def miles(x, decimales=0):
+    """Formatea un número con punto de miles y coma decimal (ej. 1.234,5)."""
+    s = "{:,.{d}f}".format(x, d=decimales)
+    return s.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
 def resumen_corrales(corrales, n_corral, tolerancia, confianza, margen, n_primera):
     """Para cada corral leído de la balanza: pollos pesados, promedio, CV y n total recomendado.
     Los corrales con menos de 2 pesos se dejan fuera (no se puede calcular el CV)."""
