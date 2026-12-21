@@ -14,7 +14,7 @@ import logica_cv as lc  # noqa: E402
 import recomendar_n as rn  # noqa: E402
 from lector_balanza import leer_balanza, leer_planilla  # noqa: E402
 
-st.set_page_config(page_title="Cuántos pollos pesar", layout="centered", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="Super Pesa", layout="centered", initial_sidebar_state="collapsed")
 
 # Estilo minimalista: más aire, números grandes, textos secundarios en gris
 st.markdown("""
