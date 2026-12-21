@@ -15,7 +15,7 @@ import recomendar_n as rn  # noqa: E402
 from lector_balanza import leer_balanza, leer_planilla  # noqa: E402
 
 st.set_page_config(page_title="Pesaje de pollos", layout="wide")
-st.title("Cuántos pollos pesar")
+st.title("Super Pesa")
 
 # ---------------- Barra lateral: controles ----------------
 st.sidebar.header("Controles")
@@ -31,8 +31,8 @@ n_primera = st.sidebar.number_input("Pollos de la primera muestra", 10, 200, rn.
 tab_cv, = st.tabs(["n según CV"])
 
 with tab_cv:
-    st.subheader("n según CV")
-    st.write("Entrega el CV del lote (escribiéndolo, pegando pesos o subiendo archivos de la balanza) y la app dice cuántos pollos pesar en total por corral.")
+    st.subheader("Tamaño de muestra según coeficiente de variación por corral")
+    st.write("Entrega el CV o el pesaje de la muestra inicial y la app te dirá,según el CV obtenido, cual es el tamaño total a pesar de la muestra representativa del corral.")
 
     col_a, col_b = st.columns(2)
     n_corral = col_a.number_input("Pollos por corral", 10, 5000, 425, 5,
@@ -187,10 +187,8 @@ with tab_cv:
             ax.grid(alpha=0.3)
             ax.legend()
             st.pyplot(fig)
-            st.caption("**Cómo leerlo:** abajo está el CV medido (qué tan disparejos son los pesos) y a un lado cuántos pollos hay que pesar en total. "
-                       "La **línea azul** es lo que recomienda la app para cada CV. El **punto rojo** es tu lote. "
-                       "La **línea punteada gris** es la primera muestra (%d pollos): nunca se baja de ahí. "
-                       "La curva sube porque, mientras más distintos son los pollos, más hay que pesar para que el promedio sea confiable." % n_primera)
+            st.caption("**Cómo leerlo:** la línea azul es el n recomendado para cada CV y el punto rojo es tu lote. "
+                       "La línea gris es la primera muestra (%d pollos). Más CV = más pollos." % n_primera)
 
         st.caption("Método: se pesan %d pollos al azar, se mide el CV, y n = (z·CV·(1+margen)/tolerancia)² con corrección por corral finito. "
                    "Validado por simulación con corrales reales y corrales agrandados a 425 pollos. Para corrales grandes es una aproximación: "
